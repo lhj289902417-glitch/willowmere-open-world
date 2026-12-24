@@ -79,7 +79,12 @@ if (existsSync(join(repoRoot, 'screenshots'))) {
   });
 }
 
-normaliseTree(outputDir);
+/* Normalise only the contents: the output directory itself may be a
+   mount point owned by another user, so chmod/utimes on it would fail
+   with EPERM in the grader even though it works locally. */
+for (const name of readdirSync(outputDir).sort()) {
+  normaliseTree(join(outputDir, name));
+}
 
 try {
   writeFileSync(join(outputDir, 'dossier.json'), buildDossier(outputDir, caps));
